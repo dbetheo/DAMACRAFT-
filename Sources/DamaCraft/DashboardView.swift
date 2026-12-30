@@ -29,42 +29,32 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: Welcome (aucun serveur)
     private var welcome: some View {
         VStack(spacing: 20) {
             VStack(spacing: 14) {
-                AppLogo(size: 96)
-                    .shadow(color: DC.accent.opacity(0.5), radius: 24, y: 8)
-                Text("Bienvenue dans DamaCraft")
+                AppLogo(size: 88)
+                Text("DamaCraft")
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text("Crée un serveur Minecraft en quelques clics, ou ajoute un dossier de serveur que tu as déjà.")
+                Text("Crée un serveur, ou ouvre un dossier que tu as déjà.")
                     .font(.system(size: 14, design: .rounded))
                     .foregroundStyle(DC.textSec)
-                    .multilineTextAlignment(.center)
                 HStack(spacing: 12) {
-                    Button {
-                        selection = .create
-                    } label: {
+                    Button { selection = .create } label: {
                         Label("Créer un serveur", systemImage: "plus")
                     }
                     .buttonStyle(PrimaryButtonStyle())
-                    Button {
-                        manager.addServer()
-                    } label: {
-                        Label("Ajouter un dossier existant", systemImage: "folder.badge.plus")
+                    Button { manager.addServer() } label: {
+                        Label("Dossier existant", systemImage: "folder.badge.plus")
                     }
                     .buttonStyle(ChipButtonStyle())
                 }
                 .padding(.top, 4)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 40)
-            .background(
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .fill(LinearGradient(colors: [DC.accent.opacity(0.18), DC.surface], startPoint: .top, endPoint: .bottom))
-            )
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(DC.border, lineWidth: 1))
-
+            .padding(.vertical, 36)
+            .background(DC.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(DC.cyan.opacity(0.25), lineWidth: 1))
             if manager.javaInstalls.isEmpty { javaBanner } else { javaOK }
         }
     }
@@ -89,7 +79,7 @@ struct DashboardView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Aucun JDK Java détecté")
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    Text("Minecraft a besoin de Java pour fonctionner. Installe un JDK récent (21 ou plus), puis clique sur « Redétecter ».")
+                    Text("Installe un JDK 21 ou plus, puis clique sur Redétecter.")
                         .font(.system(size: 12, design: .rounded))
                         .foregroundStyle(DC.textSec)
                 }
@@ -104,53 +94,21 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: Hero
     private var hero: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [DC.accent.opacity(0.95), DC.accentDeep.opacity(0.8), Color(red: 0.08, green: 0.06, blue: 0.18)],
-                        startPoint: .topLeading, endPoint: .bottomTrailing
-                    )
-                )
-            Circle().fill(Color.white.opacity(0.07)).frame(width: 240, height: 240).offset(x: 520, y: -90)
-            Circle().fill(DC.cyan.opacity(0.12)).frame(width: 150, height: 150).offset(x: 640, y: 70)
-
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 8) {
-                    Text("SERVEUR MINECRAFT")
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
-                        .tracking(2)
-                        .foregroundStyle(.white.opacity(0.6))
-                    if let v = manager.pingInfo.online ? manager.pingInfo.version : manager.detectedMCVersion, !v.isEmpty {
-                        Text(v)
-                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                            .padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(Color.white.opacity(0.15))
-                            .clipShape(Capsule())
-                    }
-                }
+        HStack(alignment: .center, spacing: 18) {
+            AppLogo(size: 64)
+            VStack(alignment: .leading, spacing: 8) {
                 Text(manager.serverName)
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
                     .lineLimit(1)
-                HStack(spacing: 10) {
-                    Label(manager.connectionString, systemImage: "network")
+                HStack(spacing: 8) {
+                    Text(manager.connectionString)
                         .font(.system(size: 12, weight: .medium, design: .monospaced))
-                    Button {
-                        manager.copyConnectionString()
-                    } label: {
-                        Text("Copier")
-                            .font(.system(size: 11, weight: .semibold))
-                            .padding(.horizontal, 10).padding(.vertical, 4)
-                            .background(Color.white.opacity(0.18))
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
+                        .foregroundStyle(DC.cyan)
+                    Button("Copier") { manager.copyConnectionString() }
+                        .buttonStyle(ChipButtonStyle(tint: DC.cyan))
                 }
-                .foregroundStyle(.white.opacity(0.85))
-
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Button { manager.startServer() } label: { Label("Démarrer", systemImage: "play.fill") }
                         .buttonStyle(PrimaryButtonStyle(color: DC.green))
                         .disabled(manager.isRunning || manager.serverDirectory == nil)
@@ -163,22 +121,24 @@ struct DashboardView: View {
                     Button { confirmKill = true } label: { Label("Kill", systemImage: "xmark.octagon") }
                         .buttonStyle(ChipButtonStyle(tint: DC.red))
                         .disabled(!manager.isRunning)
-                    Button { manager.pingServer(); manager.checkPortStatus() } label: { Label("Ping", systemImage: "wifi") }
-                        .buttonStyle(ChipButtonStyle())
                 }
                 Text(manager.serverStatusMessage)
                     .font(.system(size: 12, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(DC.textSec)
                     .lineLimit(2)
             }
-            .padding(26)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: DC.accent.opacity(0.22), radius: 22, y: 8)
+        .padding(22)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DC.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(DC.cyan.opacity(0.28), lineWidth: 1)
+        )
     }
 
-    // MARK: Metrics
     private var metrics: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
             metricCard("Joueurs", "\(manager.players.count)/\(manager.maxPlayers)", "person.2.fill", DC.cyan)
@@ -213,7 +173,6 @@ struct DashboardView: View {
         .overlay(RoundedRectangle(cornerRadius: DC.radius, style: .continuous).stroke(DC.border, lineWidth: 1))
     }
 
-    // MARK: Performance
     @ViewBuilder
     private var performance: some View {
         if manager.metricHistory.count > 1 {
@@ -254,7 +213,6 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: Quick commands / templates
     private var quickCommands: some View {
         DCCard {
             VStack(alignment: .leading, spacing: 12) {
@@ -262,9 +220,7 @@ struct DashboardView: View {
                     .font(.system(size: 15, weight: .semibold, design: .rounded))
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
                     ForEach(manager.commandPresets) { p in
-                        Button {
-                            manager.sendCommand(p.command)
-                        } label: {
+                        Button { manager.sendCommand(p.command) } label: {
                             Label(p.title, systemImage: p.icon)
                                 .frame(maxWidth: .infinity)
                         }
@@ -283,7 +239,7 @@ struct DashboardView: View {
                     Text("Templates")
                         .font(.system(size: 15, weight: .semibold, design: .rounded))
                     Spacer()
-                    Text("Modifie la mémoire et server.properties")
+                    Text("Mémoire et server.properties")
                         .font(.caption)
                         .foregroundStyle(DC.textTer)
                 }
@@ -299,7 +255,6 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: Live console
     private var liveConsole: some View {
         DCCard {
             VStack(alignment: .leading, spacing: 10) {
