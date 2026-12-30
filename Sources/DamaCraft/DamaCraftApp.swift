@@ -1,8 +1,6 @@
 import SwiftUI
 import AppKit
 
-/// Arrête proprement le serveur Minecraft quand on quitte l'app (⌘Q, menu…),
-/// au lieu de laisser une JVM orpheline tourner en arrière-plan.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -50,7 +48,8 @@ struct DamaCraftApp: App {
         MenuBarExtra {
             MenuBarContent(manager: manager)
         } label: {
-            Image(systemName: manager.isRunning ? "cube.fill" : "cube")
+            Image(systemName: manager.isRunning ? "server.rack" : "server.rack")
+                .symbolRenderingMode(.hierarchical)
         }
     }
 }
