@@ -25,6 +25,32 @@ BIN_DIR="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
 
 echo "==> Assemblage de $APP_NAME.app…"
 rm -rf "$DIST"
+mkdir -p "$DIST"
+
+# Le logo (rack de serveurs) est stocké en base64 : on en fait l'icône .icns.
+if [ -f "$ROOT/assets/logo.b64" ]; then
+  echo "==> Icône : rack de serveurs"
+  LOGO_JPG="$DIST/logo-src.jpg"
+  if ! base64 -D -i "$ROOT/assets/logo.b64" -o "$LOGO_JPG" 2>/dev/null; then
+    base64 -d "$ROOT/assets/logo.b64" > "$LOGO_JPG"
+  fi
+  ICONSET="$DIST/DamaCraft.iconset"
+  rm -rf "$ICONSET"
+  mkdir -p "$ICONSET"
+  sips -s format png -z 16 16 "$LOGO_JPG" --out "$ICONSET/icon_16x16.png" >/dev/null
+  sips -s format png -z 32 32 "$LOGO_JPG" --out "$ICONSET/icon_16x16@2x.png" >/dev/null
+  cp "$ICONSET/icon_16x16@2x.png" "$ICONSET/icon_32x32.png"
+  sips -s format png -z 64 64 "$LOGO_JPG" --out "$ICONSET/icon_32x32@2x.png" >/dev/null
+  sips -s format png -z 128 128 "$LOGO_JPG" --out "$ICONSET/icon_128x128.png" >/dev/null
+  sips -s format png -z 256 256 "$LOGO_JPG" --out "$ICONSET/icon_128x128@2x.png" >/dev/null
+  cp "$ICONSET/icon_128x128@2x.png" "$ICONSET/icon_256x256.png"
+  sips -s format png -z 512 512 "$LOGO_JPG" --out "$ICONSET/icon_256x256@2x.png" >/dev/null
+  cp "$ICONSET/icon_256x256@2x.png" "$ICONSET/icon_512x512.png"
+  sips -s format png -z 1024 1024 "$LOGO_JPG" --out "$ICONSET/icon_512x512@2x.png" >/dev/null
+  iconutil -c icns "$ICONSET" -o "$ROOT/DamaCraft.icns"
+  sips -s format png -z 512 512 "$LOGO_JPG" --out "$ROOT/assets/logo.png" >/dev/null
+fi
+
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
 chmod +x "$APP/Contents/MacOS/$APP_NAME"
@@ -33,17 +59,15 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 if [ -f "$ROOT/DamaCraft.icns" ]; then
   cp "$ROOT/DamaCraft.icns" "$APP/Contents/Resources/DamaCraft.icns"
 else
-  echo "⚠ DamaCraft.icns introuvable : l'app n'aura pas d'icône."
+  echo "DamaCraft.icns introuvable : l'app n'aura pas d'icône."
 fi
 
-# Signature « ad hoc » : nécessaire pour que l'app se lance sur Apple Silicon.
-# (Ce n'est PAS une signature Developer ID : voir README pour le premier lancement.)
 codesign --force --deep --sign - "$APP"
 codesign --verify --deep --strict "$APP" && echo "    signature ad hoc OK"
 
 case "$MODE" in
   app)
-    echo "✓ $APP"
+    echo "OK $APP"
     ;;
   install)
     osascript -e "tell application \"$APP_NAME\" to quit" >/dev/null 2>&1 || true
@@ -51,7 +75,7 @@ case "$MODE" in
     rm -rf "$HOME/Applications/$APP_NAME.app"
     cp -R "$APP" "$HOME/Applications/$APP_NAME.app"
     xattr -dr com.apple.quarantine "$HOME/Applications/$APP_NAME.app" >/dev/null 2>&1 || true
-    echo "✓ Installé : $HOME/Applications/$APP_NAME.app"
+    echo "OK Installé : $HOME/Applications/$APP_NAME.app"
     open "$HOME/Applications/$APP_NAME.app"
     ;;
   dmg)
@@ -74,7 +98,7 @@ TXT
     hdiutil create -volname "$APP_NAME" -srcfolder "$STAGE" -ov -format UDZO -fs HFS+ "$DMG"
     rm -rf "$STAGE"
     (cd "$DIST" && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256")
-    echo "✓ $DMG"
+    echo "OK $DMG"
     ;;
   *)
     echo "Mode inconnu : $MODE (app | dmg | install)" >&2
