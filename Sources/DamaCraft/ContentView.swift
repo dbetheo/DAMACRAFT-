@@ -9,7 +9,6 @@ enum AppSection: String, CaseIterable, Identifiable {
     case activity, settings
 
     var id: String { rawValue }
-
     var title: String {
         switch self {
         case .dashboard: return "Tableau de bord"
@@ -29,7 +28,6 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .settings: return "Paramètres"
         }
     }
-
     var subtitle: String {
         switch self {
         case .dashboard: return "Vue d'ensemble et contrôle du serveur"
@@ -49,7 +47,6 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .settings: return "Java, mémoire, notifications, apparence"
         }
     }
-
     var icon: String {
         switch self {
         case .dashboard: return "square.grid.2x2.fill"
@@ -69,7 +66,6 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .settings: return "gearshape.fill"
         }
     }
-
     static let groups: [(String, [AppSection])] = [
         ("GÉNÉRAL", [.dashboard, .create]),
         ("SERVEUR", [.console, .logs, .players, .security]),
@@ -85,19 +81,25 @@ struct ContentView: View {
     @State private var profileToRemove: ServerProfile?
 
     var body: some View {
-        // Applique le thème d'accent avant le rendu des vues enfants.
         let _ = DC.apply(manager.settings.accentTheme)
         HStack(spacing: 0) {
             sidebar
             VStack(spacing: 0) {
                 topBar
-                Divider().overlay(DC.border)
+                Rectangle().fill(DC.border).frame(height: 1)
                 ScrollView(showsIndicators: false) {
                     content
                         .padding(28)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            .background(
+                LinearGradient(
+                    colors: [DC.accent.opacity(0.05), DC.bg],
+                    startPoint: .top,
+                    endPoint: .center
+                )
+            )
         }
         .background(DC.bg)
         .preferredColorScheme(.dark)
@@ -121,22 +123,20 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Sidebar
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
             brand
             serversList
             Rectangle().fill(DC.border).frame(height: 1)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(AppSection.groups, id: \.0) { group in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(group.0)
                                 .font(.system(size: 9, weight: .bold, design: .rounded))
-                                .tracking(1)
+                                .tracking(1.2)
                                 .foregroundStyle(DC.textTer)
                                 .padding(.horizontal, 12)
                                 .padding(.bottom, 3)
@@ -149,35 +149,30 @@ struct ContentView: View {
                 .padding(.horizontal, 10)
                 .padding(.bottom, 10)
             }
-
             footer
         }
-        .frame(width: 236)
-        .background(
-            ZStack {
-                Color.black.opacity(0.38)
-                LinearGradient(colors: [DC.accent.opacity(0.08), .clear], startPoint: .top, endPoint: .center)
-            }
-        )
+        .frame(width: 248)
+        .background(Color(red: 0.05, green: 0.052, blue: 0.08))
+        .overlay(alignment: .trailing) {
+            Rectangle().fill(DC.cyan.opacity(0.18)).frame(width: 1)
+        }
     }
 
     private var brand: some View {
-        HStack(spacing: 11) {
-            AppLogo(size: 42)
-                .shadow(color: DC.accent.opacity(0.45), radius: 10, y: 4)
+        HStack(spacing: 12) {
+            AppLogo(size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text("DamaCraft")
                     .font(.system(size: 17, weight: .bold, design: .rounded))
-                Text("SERVER CONTROL")
-                    .font(.system(size: 9, weight: .semibold, design: .rounded))
-                    .tracking(1.3)
-                    .foregroundStyle(DC.textSec)
+                Text("PANEL")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .tracking(1.6)
+                    .foregroundStyle(DC.cyan)
             }
         }
         .padding(.horizontal, 18)
-        // Laisse la place aux boutons de fenêtre (titre masqué).
         .padding(.top, 40)
-        .padding(.bottom, 18)
+        .padding(.bottom, 16)
     }
 
     private var serversList: some View {
@@ -185,17 +180,17 @@ struct ContentView: View {
             HStack {
                 Text("SERVEURS")
                     .font(.system(size: 9, weight: .bold, design: .rounded))
-                    .tracking(1)
+                    .tracking(1.2)
                     .foregroundStyle(DC.textTer)
                 Spacer()
                 Button {
                     manager.addServer()
                 } label: {
-                    Image(systemName: "folder.badge.plus")
+                    Image(systemName: "plus")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(DC.accent)
-                        .padding(5)
-                        .background(DC.accentDim)
+                        .foregroundStyle(DC.cyan)
+                        .frame(width: 22, height: 22)
+                        .background(DC.cyan.opacity(0.12))
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -215,7 +210,7 @@ struct ContentView: View {
                 }
             }
         }
-        .padding(.bottom, 12)
+        .padding(.bottom, 8)
     }
 
     private func serverRow(_ p: ServerProfile) -> some View {
@@ -227,9 +222,8 @@ struct ContentView: View {
             } label: {
                 HStack(spacing: 8) {
                     Circle()
-                        .fill(live ? DC.green : Color.white.opacity(0.2))
+                        .fill(live ? DC.green : Color.white.opacity(0.22))
                         .frame(width: 7, height: 7)
-                        .shadow(color: live ? DC.green.opacity(0.7) : .clear, radius: 4)
                     Text(p.name)
                         .font(.system(size: 13, weight: active ? .semibold : .regular, design: .rounded))
                         .lineLimit(1)
@@ -237,7 +231,7 @@ struct ContentView: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(active ? DC.accentDim : Color.clear)
+                .background(active ? Color.white.opacity(0.06) : Color.clear)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
@@ -265,33 +259,31 @@ struct ContentView: View {
             withAnimation(.easeOut(duration: 0.15)) { selection = section }
         } label: {
             HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(on ? DC.cyan : Color.clear)
+                    .frame(width: 3, height: 16)
                 Image(systemName: section.icon)
                     .font(.system(size: 13, weight: .semibold))
                     .frame(width: 20)
-                    .foregroundStyle(on ? DC.accent : DC.textSec)
+                    .foregroundStyle(on ? DC.cyan : DC.textSec)
                 Text(section.title)
                     .font(.system(size: 13, weight: on ? .semibold : .medium, design: .rounded))
                 Spacer()
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(on ? DC.accentDim : Color.clear)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 7)
+            .background(on ? Color.white.opacity(0.05) : Color.clear)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(on ? DC.accent.opacity(0.25) : Color.clear, lineWidth: 1)
-            )
         }
         .buttonStyle(.plain)
-        .foregroundStyle(on ? Color.white : Color.white.opacity(0.65))
+        .foregroundStyle(on ? Color.white : Color.white.opacity(0.68))
     }
 
     private var footer: some View {
         HStack(spacing: 8) {
             Circle()
-                .fill(manager.isRunning ? DC.green : Color.gray.opacity(0.5))
+                .fill(manager.isRunning ? DC.green : Color.white.opacity(0.25))
                 .frame(width: 7, height: 7)
-                .shadow(color: manager.isRunning ? DC.green.opacity(0.6) : .clear, radius: 4)
             Text(manager.isRunning ? "En ligne" : "Hors ligne")
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundStyle(DC.textSec)
@@ -304,25 +296,21 @@ struct ContentView: View {
         .padding(.vertical, 14)
     }
 
-    // MARK: - Top bar
     private var topBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(selection.title)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                Text(selection.subtitle)
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                Text(manager.profiles.isEmpty ? selection.subtitle : manager.serverName)
                     .font(.system(size: 12, design: .rounded))
                     .foregroundStyle(DC.textSec)
+                    .lineLimit(1)
             }
-
             Spacer()
-
             if manager.isRunning {
                 StatusPill(text: "Santé \(manager.healthScore)", color: healthColor, icon: "heart.fill")
-                    .help("Score calculé d'après le CPU, la RAM et les TPS")
             }
             StatusPill(text: manager.statusLabel, color: manager.isRunning ? DC.green : DC.textSec)
-
             Button {
                 if manager.isRunning { manager.stopGracefully() } else { manager.startServer() }
             } label: {
@@ -332,8 +320,7 @@ struct ContentView: View {
             .disabled(manager.serverDirectory == nil)
         }
         .padding(.horizontal, 28)
-        .padding(.vertical, 14)
-        .background(Color.black.opacity(0.2))
+        .padding(.vertical, 16)
     }
 
     private var healthColor: Color {
@@ -341,7 +328,6 @@ struct ContentView: View {
         return score > 70 ? DC.green : (score > 40 ? DC.amber : DC.red)
     }
 
-    // MARK: - Content
     @ViewBuilder
     private var content: some View {
         switch selection {
