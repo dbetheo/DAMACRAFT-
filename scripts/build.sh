@@ -54,7 +54,8 @@ if [ -f "$DIST/logo.b64" ]; then
   sips -s format png -z 512 512 "$LOGO_JPG" --out "$ICONSET/icon_256x256@2x.png" >/dev/null
   cp "$ICONSET/icon_256x256@2x.png" "$ICONSET/icon_512x512.png"
   sips -s format png -z 1024 1024 "$LOGO_JPG" --out "$ICONSET/icon_512x512@2x.png" >/dev/null
-  iconutil -c icns "$ICONSET" -o "$ROOT/DamaCraft.icns"
+  iconutil -c icns "$ICONSET" -o "$ROOT/DamaCraftRack.icns"
+  cp "$ROOT/DamaCraftRack.icns" "$ROOT/DamaCraft.icns"
   sips -s format png -z 512 512 "$LOGO_JPG" --out "$ROOT/assets/logo.png" >/dev/null
 fi
 
@@ -63,10 +64,13 @@ cp "$BIN_DIR/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
 chmod +x "$APP/Contents/MacOS/$APP_NAME"
 sed "s/__VERSION__/$VERSION/g" packaging/Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
-if [ -f "$ROOT/DamaCraft.icns" ]; then
+if [ -f "$ROOT/DamaCraftRack.icns" ]; then
+  cp "$ROOT/DamaCraftRack.icns" "$APP/Contents/Resources/DamaCraftRack.icns"
+elif [ -f "$ROOT/DamaCraft.icns" ]; then
   cp "$ROOT/DamaCraft.icns" "$APP/Contents/Resources/DamaCraft.icns"
+  echo "Ancienne icône seulement : le rack n'a pas été généré."
 else
-  echo "DamaCraft.icns introuvable : l'app n'aura pas d'icône."
+  echo "Icône introuvable."
 fi
 
 codesign --force --deep --sign - "$APP"
@@ -82,6 +86,8 @@ case "$MODE" in
     rm -rf "$HOME/Applications/$APP_NAME.app"
     cp -R "$APP" "$HOME/Applications/$APP_NAME.app"
     xattr -dr com.apple.quarantine "$HOME/Applications/$APP_NAME.app" >/dev/null 2>&1 || true
+    touch "$HOME/Applications/$APP_NAME.app"
+    killall Dock >/dev/null 2>&1 || true
     echo "OK Installé : $HOME/Applications/$APP_NAME.app"
     open "$HOME/Applications/$APP_NAME.app"
     ;;
