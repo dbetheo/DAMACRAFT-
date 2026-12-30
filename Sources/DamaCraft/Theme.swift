@@ -7,7 +7,6 @@ enum AppInfo {
     static var version: String {
         (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "dev"
     }
-    /// User-Agent envoyé aux API publiques (PaperMC Fill exige un UA explicite avec un contact).
     static var userAgent: String { "DamaCraft/\(version) (https://github.com/\(repo))" }
 }
 
@@ -29,8 +28,8 @@ enum AccentTheme: String, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
-        case .purple: return Color(red: 0.56, green: 0.35, blue: 0.98)
-        case .cyan: return Color(red: 0.20, green: 0.74, blue: 0.95)
+        case .purple: return Color(red: 0.62, green: 0.42, blue: 1.0)
+        case .cyan: return Color(red: 0.24, green: 0.90, blue: 0.98)
         case .green: return Color(red: 0.25, green: 0.80, blue: 0.50)
         case .orange: return Color(red: 0.98, green: 0.58, blue: 0.20)
         case .pink: return Color(red: 0.96, green: 0.38, blue: 0.68)
@@ -39,8 +38,8 @@ enum AccentTheme: String, CaseIterable, Identifiable {
 
     var deep: Color {
         switch self {
-        case .purple: return Color(red: 0.35, green: 0.25, blue: 0.90)
-        case .cyan: return Color(red: 0.12, green: 0.40, blue: 0.85)
+        case .purple: return Color(red: 0.32, green: 0.16, blue: 0.72)
+        case .cyan: return Color(red: 0.08, green: 0.42, blue: 0.72)
         case .green: return Color(red: 0.10, green: 0.50, blue: 0.40)
         case .orange: return Color(red: 0.85, green: 0.30, blue: 0.20)
         case .pink: return Color(red: 0.62, green: 0.22, blue: 0.80)
@@ -50,21 +49,20 @@ enum AccentTheme: String, CaseIterable, Identifiable {
 
 // MARK: - Design tokens
 enum DC {
-    static let bg = Color(red: 0.04, green: 0.045, blue: 0.07)
-    static let surface = Color.white.opacity(0.045)
-    static let surfaceStrong = Color.white.opacity(0.075)
-    static let border = Color.white.opacity(0.08)
-    static let cyan = Color(red: 0.25, green: 0.85, blue: 0.95)
-    static let green = Color(red: 0.3, green: 0.85, blue: 0.55)
-    static let amber = Color(red: 1.0, green: 0.72, blue: 0.25)
-    static let red = Color(red: 1.0, green: 0.38, blue: 0.40)
-    static let textSec = Color.white.opacity(0.5)
-    static let textTer = Color.white.opacity(0.32)
-    static let radius: CGFloat = 14
+    static let bg = Color(red: 0.035, green: 0.038, blue: 0.06)
+    static let surface = Color.white.opacity(0.05)
+    static let surfaceStrong = Color.white.opacity(0.09)
+    static let border = Color.white.opacity(0.09)
+    static let cyan = Color(red: 0.28, green: 0.93, blue: 1.0)
+    static let green = Color(red: 0.32, green: 0.88, blue: 0.58)
+    static let amber = Color(red: 1.0, green: 0.74, blue: 0.28)
+    static let red = Color(red: 1.0, green: 0.40, blue: 0.42)
+    static let textSec = Color.white.opacity(0.55)
+    static let textTer = Color.white.opacity(0.34)
+    static let radius: CGFloat = 16
 
     private(set) static var theme: AccentTheme = .purple
 
-    /// Appelé au début du body racine : les vues enfants lisent ensuite la couleur à jour.
     @discardableResult
     static func apply(_ name: String) -> Bool {
         theme = AccentTheme(rawValue: name) ?? .purple
@@ -73,7 +71,7 @@ enum DC {
 
     static var accent: Color { theme.color }
     static var accentDeep: Color { theme.deep }
-    static var accentDim: Color { theme.color.opacity(0.18) }
+    static var accentDim: Color { theme.color.opacity(0.16) }
     static var accentGradient: LinearGradient {
         LinearGradient(colors: [theme.color, theme.deep], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
@@ -145,7 +143,7 @@ struct EmptyState: View {
         VStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 34, weight: .light))
-                .foregroundStyle(DC.accent.opacity(0.6))
+                .foregroundStyle(DC.cyan.opacity(0.85))
             Text(title)
                 .font(.system(size: 15, weight: .semibold, design: .rounded))
             if let message {
@@ -155,7 +153,7 @@ struct EmptyState: View {
                     .multilineTextAlignment(.center)
             }
         }
-        .foregroundStyle(.white.opacity(0.8))
+        .foregroundStyle(.white.opacity(0.85))
         .frame(maxWidth: .infinity)
         .padding(36)
         .background(DC.surface)
@@ -186,11 +184,10 @@ struct StatusPill: View {
         .padding(.vertical, 6)
         .background(color.opacity(0.12))
         .clipShape(Capsule())
-        .overlay(Capsule().stroke(color.opacity(0.25), lineWidth: 1))
+        .overlay(Capsule().stroke(color.opacity(0.28), lineWidth: 1))
     }
 }
 
-// MARK: - Button styles
 struct ChipButtonStyle: ButtonStyle {
     var tint: Color?
     @Environment(\.isEnabled) private var isEnabled
@@ -234,14 +231,13 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(.white)
             .background(isEnabled ? fill : AnyShapeStyle(Color.white.opacity(0.08)))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .shadow(color: isEnabled ? (color ?? DC.accent).opacity(0.3) : .clear, radius: 8, y: 3)
+            .shadow(color: isEnabled ? (color ?? DC.accent).opacity(0.28) : .clear, radius: 8, y: 3)
             .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.5)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
-// MARK: - Field style
 extension View {
     func dcField() -> some View {
         self
@@ -266,7 +262,6 @@ extension View {
     }
 }
 
-// MARK: - Console colouring
 func consoleColor(_ line: String) -> Color {
     let l = line.lowercased()
     if line.hasPrefix(">") || line.hasPrefix("[RCON]") { return DC.cyan }
@@ -278,27 +273,70 @@ func consoleColor(_ line: String) -> Color {
     return Color.white.opacity(0.55)
 }
 
-// MARK: - Logo
-/// Logo de l'app : l'icône du bundle (DamaCraft.icns), avec un repli sur un cube SF Symbols.
+// MARK: - Marque
+/// Dessinée dans l'app. Ne dépend pas de l'ancienne icône du bundle.
 struct AppLogo: View {
     var size: CGFloat = 40
 
     var body: some View {
-        if let icon = NSApp?.applicationIconImage, icon.isValid, Bundle.main.bundleIdentifier != nil {
-            Image(nsImage: icon)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: size, height: size)
-        } else {
-            ZStack {
-                RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .fill(DC.accentGradient)
-                Image(systemName: "cube.fill")
-                    .font(.system(size: size * 0.45, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
+        RackMark()
             .frame(width: size, height: size)
+            .accessibilityLabel("DamaCraft")
+    }
+}
+
+struct RackMark: View {
+    var body: some View {
+        GeometryReader { g in
+            let s = min(g.size.width, g.size.height)
+            ZStack {
+                RoundedRectangle(cornerRadius: s * 0.28, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.12, green: 0.09, blue: 0.26),
+                                Color(red: 0.04, green: 0.035, blue: 0.09)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                VStack(spacing: s * 0.035) {
+                    block(s, width: 0.58, height: 0.13, color: Color(red: 0.62, green: 0.40, blue: 1.0))
+                    blade(s)
+                    blade(s)
+                    blade(s)
+                    block(s, width: 0.46, height: 0.09, color: Color(red: 0.28, green: 0.16, blue: 0.55))
+                }
+                .frame(width: s * 0.72)
+            }
+            .frame(width: s, height: s)
+            .position(x: g.size.width / 2, y: g.size.height / 2)
         }
+    }
+
+    private func block(_ s: CGFloat, width: CGFloat, height: CGFloat, color: Color) -> some View {
+        RoundedRectangle(cornerRadius: s * 0.03, style: .continuous)
+            .fill(color)
+            .frame(width: s * width, height: s * height)
+    }
+
+    private func blade(_ s: CGFloat) -> some View {
+        HStack(spacing: s * 0.018) {
+            Circle().frame(width: s * 0.035, height: s * 0.035)
+            Circle().frame(width: s * 0.035, height: s * 0.035)
+            Circle().frame(width: s * 0.035, height: s * 0.035)
+            Spacer(minLength: 0)
+            Capsule().frame(width: s * 0.12, height: s * 0.028)
+        }
+        .foregroundStyle(Color(red: 0.55, green: 0.98, blue: 1.0))
+        .padding(.horizontal, s * 0.04)
+        .frame(width: s * 0.62, height: s * 0.11)
+        .background(Color(red: 0.02, green: 0.12, blue: 0.16))
+        .clipShape(RoundedRectangle(cornerRadius: s * 0.025, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: s * 0.025, style: .continuous)
+                .stroke(DC.cyan.opacity(0.85), lineWidth: max(0.6, s * 0.012))
+        )
     }
 }
