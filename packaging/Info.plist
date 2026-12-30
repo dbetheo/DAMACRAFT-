@@ -10,14 +10,13 @@
     <key>CFBundleExecutable</key><string>DamaCraft</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleIconFile</key><string>DamaCraft</string>
+    <key>CFBundleIconFile</key><string>DamaCraftRack</string>
     <key>CFBundleDevelopmentRegion</key><string>fr</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>NSHumanReadableCopyright</key><string>© DamaCraft</string>
-    <!-- Indispensable : sinon macOS peut tuer l'app sans laisser le temps d'arrêter le serveur Minecraft. -->
     <key>NSSupportsAutomaticTermination</key><false/>
     <key>NSSupportsSuddenTermination</key><false/>
 </dict>

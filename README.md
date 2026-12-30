@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" width="128" alt="DamaCraft">
+  <img src="assets/logo.svg" width="128" alt="DamaCraft">
 </p>
 
 <h1 align="center">DamaCraft</h1>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1440"/>
+      <stop offset="1" stop-color="#07060f"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9b6bff"/>
+      <stop offset="1" stop-color="#5b2fd6"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3d1e9e"/>
+      <stop offset="1" stop-color="#24105f"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#c4a6ff"/>
+      <stop offset="1" stop-color="#7a4dff"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <g transform="translate(64 68)">
+    <polygon points="0,-34 30,-18 0,-2 -30,-18" fill="url(#top)"/>
+    <polygon points="-30,-18 -30,16 0,32 0,-2" fill="url(#face)"/>
+    <polygon points="30,-18 30,16 0,32 0,-2" fill="url(#side)"/>
+    <g filter="url(#glow)">
+      <g transform="translate(-22,-6)">
+        <rect width="22" height="7" rx="1.4" fill="#062833" stroke="#3ef0ff" stroke-width="0.8"/>
+        <circle cx="3.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <circle cx="6.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <circle cx="9.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <rect x="13" y="2.6" width="6" height="1.6" rx="0.8" fill="#7af6ff"/>
+      </g>
+      <g transform="translate(-22,3)">
+        <rect width="22" height="7" rx="1.4" fill="#062833" stroke="#3ef0ff" stroke-width="0.8"/>
+        <circle cx="3.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <circle cx="6.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <circle cx="9.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <rect x="13" y="2.6" width="6" height="1.6" rx="0.8" fill="#7af6ff"/>
+      </g>
+      <g transform="translate(-22,12)">
+        <rect width="22" height="7" rx="1.4" fill="#062833" stroke="#3ef0ff" stroke-width="0.8"/>
+        <circle cx="3.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <circle cx="6.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <circle cx="9.2" cy="3.5" r="0.9" fill="#7af6ff"/>
+        <rect x="13" y="2.6" width="6" height="1.6" rx="0.8" fill="#7af6ff"/>
+      </g>
+    </g>
+    <polygon points="18,-10 28,-5 28,14 18,8" fill="#14d6e8"/>
+  </g>
+</svg>
