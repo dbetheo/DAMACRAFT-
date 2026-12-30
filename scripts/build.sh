@@ -27,12 +27,19 @@ echo "==> Assemblage de $APP_NAME.app…"
 rm -rf "$DIST"
 mkdir -p "$DIST"
 
-# Le logo (rack de serveurs) est stocké en base64 : on en fait l'icône .icns.
+# Le rack est stocké en plusieurs fichiers texte. On en fait l'icône .icns.
+shopt -s nullglob
+PARTS=( "$ROOT"/assets/logo.b64.[0-9] )
 if [ -f "$ROOT/assets/logo.b64" ]; then
+  cp "$ROOT/assets/logo.b64" "$DIST/logo.b64"
+elif [ ${#PARTS[@]} -gt 0 ]; then
+  cat "${PARTS[@]}" > "$DIST/logo.b64"
+fi
+if [ -f "$DIST/logo.b64" ]; then
   echo "==> Icône : rack de serveurs"
   LOGO_JPG="$DIST/logo-src.jpg"
-  if ! base64 -D -i "$ROOT/assets/logo.b64" -o "$LOGO_JPG" 2>/dev/null; then
-    base64 -d "$ROOT/assets/logo.b64" > "$LOGO_JPG"
+  if ! base64 -D -i "$DIST/logo.b64" -o "$LOGO_JPG" 2>/dev/null; then
+    base64 -d "$DIST/logo.b64" > "$LOGO_JPG"
   fi
   ICONSET="$DIST/DamaCraft.iconset"
   rm -rf "$ICONSET"

@@ -1,0 +1,51 @@
+name: Appliquer le logo
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/logo.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  logo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Décoder le rack et remplacer l'icône
+        run: |
+          set -euo pipefail
+          cat assets/logo.b64.[0-9] | base64 -d > /tmp/logo.jpg
+          python3 -m pip install --quiet pillow
+          python3 << 'PY'
+          import struct
+          from io import BytesIO
+          from pathlib import Path
+          from PIL import Image
+          im = Image.open("/tmp/logo.jpg").convert("RGBA")
+          im.resize((512, 512), Image.Resampling.LANCZOS).save("assets/logo.png", "PNG")
+          sizes = [
+              (b"icp4", 16), (b"icp5", 32), (b"icp6", 64),
+              (b"ic07", 128), (b"ic08", 256), (b"ic09", 512), (b"ic10", 1024),
+              (b"ic11", 32), (b"ic12", 64), (b"ic13", 256), (b"ic14", 512),
+          ]
+          chunks = []
+          for ostype, px in sizes:
+              buf = BytesIO()
+              im.resize((px, px), Image.Resampling.LANCZOS).save(buf, format="PNG")
+              data = buf.getvalue()
+              chunks.append(ostype + struct.pack(">I", len(data) + 8) + data)
+          body = b"".join(chunks)
+          Path("DamaCraft.icns").write_bytes(b"icns" + struct.pack(">I", len(body) + 8) + body)
+          PY
+          git config user.name "dbetheo"
+          git config user.email "daubietheo@gmail.com"
+          git add assets/logo.png DamaCraft.icns
+          if git diff --cached --quiet; then
+            echo "Icône déjà à jour"
+            exit 0
+          fi
+          git commit -m "Icône : rack de serveurs"
+          git push
